@@ -148,7 +148,7 @@ app:
   image:
     repository: serversideup/php
     pullPolicy: Always
-    tag: "8.5-fpm-nginx"
+    tag: "8.6-cli"
 
   replicaCount: 1
 
@@ -328,7 +328,7 @@ queue:
   image:
     repository: serversideup/php
     pullPolicy: Always
-    tag: "8.5-cli"
+    tag: "8.6-cli"
 
   replicaCount: 1
 
@@ -421,7 +421,7 @@ reverb:
   image:
     repository: serversideup/php
     pullPolicy: Always
-    tag: "8.5-cli"
+    tag: "8.6-cli"
 
   replicaCount: 1
 
@@ -520,7 +520,7 @@ scheduler:
   image:
     repository: serversideup/php
     pullPolicy: Always
-    tag: "8.5-cli"
+    tag: "8.6-cli"
 
   # The scheduler always runs exactly one replica with a Recreate strategy to
   # prevent scheduled commands from running more than once.
