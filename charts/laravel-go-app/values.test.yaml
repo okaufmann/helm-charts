@@ -1,0 +1,30 @@
+envs:
+  APP_ENV: production
+  APP_URL: https://app.example.com
+
+secretEnvs:
+  APP_KEY: base64:test
+  DATABASE_URL: postgres://app@db/app
+
+existingEnvSecrets:
+- shared-mail
+
+imagePullSecrets:
+- name: regcred
+
+app:
+  replicaCount: 2
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    hosts:
+    - host: app.example.com
+      paths:
+      - /
+    tls:
+    - hosts:
+      - app.example.com
+      secretName: app-tls
+
+queue:
+  enabled: true

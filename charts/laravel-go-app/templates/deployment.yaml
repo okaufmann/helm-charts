@@ -1,0 +1,79 @@
+{{- if .Values.app.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "laravel-go-app.fullname" . }}
+  labels:
+    {{- include "laravel-go-app.labels" . | nindent 4 }}
+    app.kubernetes.io/component: app
+spec:
+  replicas: {{ .Values.app.replicaCount }}
+  revisionHistoryLimit: {{ .Values.app.revisionHistoryLimit }}
+  selector:
+    matchLabels:
+      {{- include "laravel-go-app.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: app
+  strategy:
+    {{- toYaml .Values.app.strategy | nindent 4 }}
+  template:
+    metadata:
+      annotations:
+        {{- include "laravel-go-app.checksums" . | nindent 8 }}
+        {{- with .Values.app.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "laravel-go-app.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: app
+    spec:
+      {{- include "laravel-go-app.podCommon" . | nindent 6 }}
+      terminationGracePeriodSeconds: {{ .Values.app.terminationGracePeriodSeconds }}
+      {{- if .Values.app.migrate.enabled }}
+      initContainers:
+        - name: migrate
+          image: {{ include "laravel-go-app.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            {{- toYaml .Values.app.migrate.args | nindent 12 }}
+          envFrom:
+            {{- include "laravel-go-app.envFrom" . | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          {{- include "laravel-go-app.volumeMounts" . | nindent 10 }}
+      {{- end }}
+      containers:
+        - name: app
+          image: {{ include "laravel-go-app.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.app.args }}
+          args:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.app.port }}
+              protocol: TCP
+          envFrom:
+            {{- include "laravel-go-app.envFrom" . | nindent 12 }}
+          env:
+            - name: SERVER_HOST
+              value: "0.0.0.0"
+            - name: SERVER_PORT
+              value: {{ .Values.app.port | quote }}
+            {{- with .Values.app.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          {{- include "laravel-go-app.volumeMounts" . | nindent 10 }}
+          {{- with .Values.app.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.app.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.app.resources | nindent 12 }}
+{{- end }}

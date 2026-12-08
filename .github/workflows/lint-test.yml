@@ -43,7 +43,7 @@ jobs:
       uses: helm/chart-testing-action@v2.9.0
 
     - name: Lint charts
-      run: ct lint --chart-repos valkey=https://valkey.io/valkey-helm/ --charts charts/laravel-app,charts/node-app,charts/uptime-operator,charts/paperless-ngx,charts/mailpit
+      run: ct lint --chart-repos valkey=https://valkey.io/valkey-helm/ --charts charts/laravel-app,charts/node-app,charts/uptime-operator,charts/paperless-ngx,charts/mailpit,charts/laravel-go-app
 
     - name: Install helm-unittest
       # Helm 4 does not support GPG verification for legacy plugin archives.
@@ -56,6 +56,7 @@ jobs:
         helm unittest charts/uptime-operator
         helm unittest charts/paperless-ngx
         helm unittest charts/mailpit
+        helm unittest charts/laravel-go-app
 
     - name: Render smoke-test manifests
       run: |
@@ -82,6 +83,10 @@ jobs:
         helm template smoke charts/mailpit \
           --values charts/mailpit/values.test.yaml \
           > rendered-mailpit-features.yaml
+        helm template smoke charts/laravel-go-app > rendered-go-default.yaml
+        helm template smoke charts/laravel-go-app \
+          --values charts/laravel-go-app/values.test.yaml \
+          > rendered-go-features.yaml
 
     - name: Validate Kubernetes manifests
       run: |
@@ -102,4 +107,6 @@ jobs:
           /work/rendered-paperless-default.yaml \
           /work/rendered-paperless-features.yaml \
           /work/rendered-mailpit-default.yaml \
-          /work/rendered-mailpit-features.yaml
+          /work/rendered-mailpit-features.yaml \
+          /work/rendered-go-default.yaml \
+          /work/rendered-go-features.yaml

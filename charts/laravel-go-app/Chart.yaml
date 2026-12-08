@@ -1,0 +1,18 @@
+apiVersion: v2
+name: laravel-go-app
+description: A Helm chart for running Laravel for Go applications (one binary for web, migrations, scheduler, and queue)
+home: https://github.com/okaufmann/helm-charts/tree/main/charts/laravel-go-app
+sources:
+- https://github.com/okaufmann/helm-charts
+maintainers:
+- name: okaufmann
+  url: https://github.com/okaufmann
+kubeVersion: ">=1.25.0-0"
+annotations:
+  artifacthub.io/changes: |
+    - kind: added
+      description: First release. Web with migrations as init container, scheduler, and optional queue worker; envs and secretEnvs roll out pods through checksums.
+  artifacthub.io/containsSecurityUpdates: "false"
+type: application
+version: "0.1.0"
+appVersion: "0.2.0"

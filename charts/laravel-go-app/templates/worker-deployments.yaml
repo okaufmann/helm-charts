@@ -1,0 +1,54 @@
+{{- range $component := list "scheduler" "queue" }}
+{{- $values := index $.Values $component }}
+{{- if $values.enabled }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "laravel-go-app.fullname" $ }}-{{ $component }}
+  labels:
+    {{- include "laravel-go-app.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $component }}
+spec:
+  {{- /* A second scheduler would run every task twice. */}}
+  replicas: {{ eq $component "scheduler" | ternary 1 $values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "laravel-go-app.selectorLabels" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $component }}
+  strategy:
+    {{- toYaml $values.strategy | nindent 4 }}
+  template:
+    metadata:
+      annotations:
+        {{- include "laravel-go-app.checksums" $ | nindent 8 }}
+        {{- with $values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "laravel-go-app.selectorLabels" $ | nindent 8 }}
+        app.kubernetes.io/component: {{ $component }}
+    spec:
+      {{- include "laravel-go-app.podCommon" $ | nindent 6 }}
+      {{- with $values.terminationGracePeriodSeconds }}
+      terminationGracePeriodSeconds: {{ . }}
+      {{- end }}
+      containers:
+        - name: {{ $component }}
+          image: {{ include "laravel-go-app.image" $ | quote }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          args:
+            {{- toYaml $values.args | nindent 12 }}
+          envFrom:
+            {{- include "laravel-go-app.envFrom" $ | nindent 12 }}
+          {{- with $values.extraEnv }}
+          env:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          securityContext:
+            {{- toYaml $.Values.containerSecurityContext | nindent 12 }}
+          {{- include "laravel-go-app.volumeMounts" $ | nindent 10 }}
+          resources:
+            {{- toYaml $values.resources | nindent 12 }}
+{{- end }}
+{{- end }}
