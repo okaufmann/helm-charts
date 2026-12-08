@@ -1,0 +1,137 @@
+global: {}
+
+nameOverride: ""
+fullnameOverride: ""
+
+# One image for every component: a Laravel for Go app is a single binary whose
+# first argument picks the command (none serves HTTP, then migrate,
+# schedule:work, queue:work).
+image:
+  repository: ghcr.io/your-org/your-app
+  pullPolicy: IfNotPresent
+  # Defaults to the chart appVersion.
+  tag: ""
+
+imagePullSecrets: []
+
+# Non-sensitive environment variables, rendered into a ConfigMap.
+envs: {}
+
+# Sensitive environment variables, rendered into a Secret. Pass them from an
+# encrypted values file (for example a SOPS secret via Flux valuesFrom).
+secretEnvs: {}
+
+# Existing Secrets whose keys are exposed as environment variables. The chart
+# cannot see their content, so changing them does not restart the pods.
+existingEnvSecrets: []
+
+automountServiceAccountToken: false
+
+# Restricted Pod Security Standard defaults for distroless :nonroot images.
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+    - ALL
+
+# The app writes logs, cache files, and sessions under storage/. The root
+# filesystem is read-only, so this volume must stay writable.
+storage:
+  enabled: true
+  mountPath: /app/storage
+  volume:
+    emptyDir: {}
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+app:
+  enabled: true
+  replicaCount: 1
+  revisionHistoryLimit: 10
+  # Empty args serve HTTP.
+  args: []
+  # The chart sets SERVER_HOST=0.0.0.0 and SERVER_PORT to this port.
+  port: 8080
+  podAnnotations: {}
+  extraEnv: []
+  terminationGracePeriodSeconds: 30
+  resources: {}
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  # Runs as an init container of every app pod, before it serves traffic.
+  # Laravel locks the database while migrating, so parallel pods are safe.
+  migrate:
+    enabled: true
+    args:
+    - migrate
+    - --force
+
+  readinessProbe:
+    httpGet:
+      path: /up
+      port: http
+    periodSeconds: 5
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+  livenessProbe:
+    httpGet:
+      path: /up
+      port: http
+    periodSeconds: 15
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+  service:
+    type: ClusterIP
+    port: 80
+    annotations: {}
+
+  ingress:
+    enabled: false
+    ingressClassName: ""
+    annotations: {}
+    hosts:
+    - host: chart-example.local
+      paths:
+      - /
+    tls: []
+
+scheduler:
+  enabled: true
+  args:
+  - schedule:work
+  podAnnotations: {}
+  extraEnv: []
+  resources: {}
+  # Recreate keeps two schedulers from running the same task during a rollout.
+  strategy:
+    type: Recreate
+
+queue:
+  enabled: false
+  replicaCount: 1
+  args:
+  - queue:work
+  podAnnotations: {}
+  extraEnv: []
+  terminationGracePeriodSeconds: 60
+  resources: {}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0

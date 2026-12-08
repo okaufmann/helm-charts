@@ -1,0 +1,128 @@
+suite: deployments
+templates:
+- templates/deployment.yaml
+- templates/worker-deployments.yaml
+- templates/configmap-envs.yaml
+- templates/secret-envs.yaml
+tests:
+- it: gives the migrate init container the same env as the app
+  template: templates/deployment.yaml
+  set:
+    secretEnvs:
+      DATABASE_URL: postgres://app@db/app
+  asserts:
+  - equal:
+      path: spec.template.spec.initContainers[0].args
+      value:
+      - migrate
+      - --force
+  - equal:
+      path: spec.template.spec.initContainers[0].envFrom
+      value:
+      - configMapRef:
+          name: RELEASE-NAME-laravel-go-app-config
+      - secretRef:
+          name: RELEASE-NAME-laravel-go-app-secrets
+- it: runs the binary without a shell
+  template: templates/deployment.yaml
+  asserts:
+  - notExists:
+      path: spec.template.spec.containers[0].command
+  - notExists:
+      path: spec.template.spec.initContainers[0].command
+- it: serves on app.port on every interface
+  template: templates/deployment.yaml
+  set:
+    app.port: 9000
+  asserts:
+  - equal:
+      path: spec.template.spec.containers[0].ports[0].containerPort
+      value: 9000
+  - contains:
+      path: spec.template.spec.containers[0].env
+      content:
+        name: SERVER_PORT
+        value: "9000"
+  - contains:
+      path: spec.template.spec.containers[0].env
+      content:
+        name: SERVER_HOST
+        value: 0.0.0.0
+- it: skips the init container when migrations are off
+  template: templates/deployment.yaml
+  set:
+    app.migrate.enabled: false
+  asserts:
+  - notExists:
+      path: spec.template.spec.initContainers
+- it: adds config and secret checksums to the app
+  template: templates/deployment.yaml
+  asserts:
+  - exists:
+      path: spec.template.metadata.annotations["checksum/config"]
+  - exists:
+      path: spec.template.metadata.annotations["checksum/secret"]
+- it: adds config and secret checksums to scheduler and queue
+  template: templates/worker-deployments.yaml
+  set:
+    queue.enabled: true
+  asserts:
+  - hasDocuments:
+      count: 2
+  - exists:
+      path: spec.template.metadata.annotations["checksum/config"]
+  - exists:
+      path: spec.template.metadata.annotations["checksum/secret"]
+- it: always runs exactly one scheduler and replaces it with Recreate
+  template: templates/worker-deployments.yaml
+  documentIndex: 0
+  set:
+    scheduler.replicaCount: 3
+  asserts:
+  - equal:
+      path: metadata.name
+      value: RELEASE-NAME-laravel-go-app-scheduler
+  - equal:
+      path: spec.replicas
+      value: 1
+  - equal:
+      path: spec.strategy.type
+      value: Recreate
+  - equal:
+      path: spec.template.spec.containers[0].args
+      value:
+      - schedule:work
+- it: runs the queue worker only when enabled
+  template: templates/worker-deployments.yaml
+  asserts:
+  - hasDocuments:
+      count: 1
+- it: mounts writable storage on a read-only root filesystem
+  template: templates/deployment.yaml
+  asserts:
+  - equal:
+      path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+      value: true
+  - contains:
+      path: spec.template.spec.containers[0].volumeMounts
+      content:
+        name: storage
+        mountPath: /app/storage
+  - contains:
+      path: spec.template.spec.initContainers[0].volumeMounts
+      content:
+        name: storage
+        mountPath: /app/storage
+- it: leaves out the secret ref without secretEnvs and keeps existing secrets
+  template: templates/deployment.yaml
+  set:
+    existingEnvSecrets:
+    - shared-mail
+  asserts:
+  - equal:
+      path: spec.template.spec.containers[0].envFrom
+      value:
+      - configMapRef:
+          name: RELEASE-NAME-laravel-go-app-config
+      - secretRef:
+          name: shared-mail

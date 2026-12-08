@@ -1,0 +1,38 @@
+suite: envs
+templates:
+- templates/configmap-envs.yaml
+- templates/secret-envs.yaml
+tests:
+- it: renders envs into the ConfigMap as strings
+  template: templates/configmap-envs.yaml
+  set:
+    envs:
+      APP_ENV: production
+      SESSION_LIFETIME: 720
+  asserts:
+  - equal:
+      path: data.APP_ENV
+      value: production
+  - equal:
+      path: data.SESSION_LIFETIME
+      value: "720"
+- it: renders secretEnvs into a Secret, not the ConfigMap
+  set:
+    secretEnvs:
+      APP_KEY: base64:abc
+  asserts:
+  - template: templates/secret-envs.yaml
+    isKind:
+      of: Secret
+  - template: templates/secret-envs.yaml
+    equal:
+      path: stringData.APP_KEY
+      value: base64:abc
+  - template: templates/configmap-envs.yaml
+    notExists:
+      path: data.APP_KEY
+- it: renders no Secret without secretEnvs
+  template: templates/secret-envs.yaml
+  asserts:
+  - hasDocuments:
+      count: 0

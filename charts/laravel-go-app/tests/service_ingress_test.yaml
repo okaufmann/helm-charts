@@ -1,0 +1,49 @@
+suite: service and ingress
+templates:
+- templates/service.yaml
+- templates/ingress.yaml
+tests:
+- it: routes the service to the app's http port
+  template: templates/service.yaml
+  asserts:
+  - equal:
+      path: spec.ports[0].port
+      value: 80
+  - equal:
+      path: spec.ports[0].targetPort
+      value: http
+  - equal:
+      path: spec.selector["app.kubernetes.io/component"]
+      value: app
+- it: renders no ingress by default
+  template: templates/ingress.yaml
+  asserts:
+  - hasDocuments:
+      count: 0
+- it: renders hosts and tls when enabled
+  template: templates/ingress.yaml
+  set:
+    app.ingress:
+      enabled: true
+      ingressClassName: nginx-external
+      hosts:
+      - host: app.example.com
+        paths:
+        - /
+      tls:
+      - hosts:
+        - app.example.com
+        secretName: app.example.com
+  asserts:
+  - equal:
+      path: spec.ingressClassName
+      value: nginx-external
+  - equal:
+      path: spec.rules[0].host
+      value: app.example.com
+  - equal:
+      path: spec.rules[0].http.paths[0].backend.service.port.number
+      value: 80
+  - equal:
+      path: spec.tls[0].secretName
+      value: app.example.com
