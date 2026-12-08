@@ -203,6 +203,10 @@ tests:
 - it: commits dirty content before pull --rebase
   template: templates/statamic/git-scripts-configmap.yaml
   asserts:
+  # pull --rebase rewrites unpushed commits and fails without an identity.
+  - matchRegex:
+      path: data["git-common.sh"]
+      pattern: 'git -C /data -c safe.directory=/data \\\n\s+-c user.name="\$GIT_USER" -c user.email="\$GIT_EMAIL"'
   - matchRegex:
       path: data["clone.sh"]
       pattern: "Committing local Statamic changes before pull"

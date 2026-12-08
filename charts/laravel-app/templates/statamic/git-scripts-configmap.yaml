@@ -42,8 +42,13 @@ data:
     # clone still uses index-pack so it lands as one pack, but it must run on
     # local disk first. Copying the packed repo onto the PVC avoids the NFS
     # reopen.
+    #
+    # pull --rebase rewrites unpushed content commits and needs a committer
+    # identity just like commit does. The jobs have no ~/.gitconfig, so every
+    # git call carries GIT_USER and GIT_EMAIL.
     git_safe() {
       git -C /data -c safe.directory=/data \
+        -c user.name="$GIT_USER" -c user.email="$GIT_EMAIL" \
         -c fetch.unpackLimit={{ .Values.statamic.git.unpackLimit }} \
         -c transfer.unpackLimit={{ .Values.statamic.git.unpackLimit }} "$@"
     }
@@ -138,10 +143,7 @@ data:
         return 0
       fi
       echo "Committing local Statamic changes before pull."
-      git_safe \
-        -c user.name="$GIT_USER" \
-        -c user.email="$GIT_EMAIL" \
-        commit -m "$GIT_MESSAGE"
+      git_safe commit -m "$GIT_MESSAGE"
     }
 
     if [ "${GIT_SYNC:-commit}" = "reset" ]; then
@@ -217,10 +219,7 @@ data:
       echo "No Statamic content changes to commit."
     else
       git_safe add .
-      git_safe \
-        -c user.name="$GIT_USER" \
-        -c user.email="$GIT_EMAIL" \
-        commit -m "$GIT_MESSAGE"
+      git_safe commit -m "$GIT_MESSAGE"
     fi
 
     git_safe fetch origin
