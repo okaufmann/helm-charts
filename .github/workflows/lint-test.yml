@@ -43,7 +43,7 @@ jobs:
       uses: helm/chart-testing-action@v2.9.0
 
     - name: Lint charts
-      run: ct lint --charts charts/laravel-app,charts/node-app,charts/uptime-operator,charts/paperless-ngx,charts/mailpit
+      run: ct lint --chart-repos valkey=https://valkey.io/valkey-helm/ --charts charts/laravel-app,charts/node-app,charts/uptime-operator,charts/paperless-ngx,charts/mailpit
 
     - name: Install helm-unittest
       # Helm 4 does not support GPG verification for legacy plugin archives.
