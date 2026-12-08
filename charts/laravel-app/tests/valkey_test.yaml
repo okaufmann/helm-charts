@@ -1,0 +1,16 @@
+suite: valkey subchart
+templates:
+- charts/valkey/templates/primary/application.yaml
+- charts/valkey/templates/configmap.yaml
+- charts/valkey/templates/health-configmap.yaml
+- charts/valkey/templates/scripts-configmap.yaml
+- charts/valkey/templates/secret.yaml
+set:
+  valkey.enabled: true
+tests:
+- it: pins the Valkey image by digest instead of following latest
+  template: charts/valkey/templates/primary/application.yaml
+  asserts:
+  - matchRegex:
+      path: spec.template.spec.containers[0].image
+      pattern: "bitnami/valkey@sha256:[0-9a-f]{64}$"

@@ -589,6 +589,12 @@ valkey:
   # https://artifacthub.io/packages/helm/bitnami/valkey
   enabled: false
 
+  # Bitnami publishes free images only as "latest", so every pod restart could
+  # pull a new Valkey version. The digest pins Valkey 9.2.1 (the subchart's
+  # appVersion). Override valkey.image.digest to move to another build.
+  image:
+    digest: sha256:46cb2829ec1ea405424367e3dde952b31d31a39430c068faff0fd3fb81809d6e
+
   auth:
     enabled: true
     # Empty lets the dependency generate a random password. Prefer

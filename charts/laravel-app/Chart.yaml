@@ -12,8 +12,10 @@ maintainers:
 kubeVersion: ">=1.25.0-0"
 annotations:
   artifacthub.io/changes: |
-    - kind: fixed
-      description: Statamic git jobs pass GIT_USER and GIT_EMAIL to every git call, so pull --rebase of unpushed content commits no longer fails with "Committer identity unknown".
+    - kind: changed
+      description: Valkey subchart 7.0.x (Valkey 9.2.1).
+    - kind: changed
+      description: The Valkey image is pinned by digest to Valkey 9.2.1 instead of following bitnami/valkey:latest.
   artifacthub.io/containsSecurityUpdates: "false"
 # A chart can be either an 'application' or a 'library' chart.
 #
@@ -27,7 +29,7 @@ type: application
 # This is the chart version. This version number should be incremented each time you make changes
 # to the chart and its templates, including the app version.
 # Versions are expected to follow Semantic Versioning (https://semver.org/)
-version: "2.2.1"
+version: "2.2.2"
 # This is the version number of the application being deployed. This version number should be
 # incremented each time you make changes to the application. Versions are not expected to
 # follow Semantic Versioning. They should reflect the version the application is using.
