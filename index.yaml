@@ -282,6 +282,37 @@ entries:
   laravel-app:
   - annotations:
       artifacthub.io/changes: |
+        - kind: changed
+          description: Valkey subchart 7.0.x (Valkey 9.2.1).
+        - kind: changed
+          description: The Valkey image is pinned by digest to Valkey 9.2.1 instead of following bitnami/valkey:latest.
+      artifacthub.io/containsSecurityUpdates: "false"
+    apiVersion: v2
+    appVersion: 13.0.0
+    created: "2026-12-08T17:37:37.799721647Z"
+    dependencies:
+    - condition: valkey.enabled
+      name: valkey
+      repository: oci://registry-1.docker.io/bitnamicharts
+      version: 7.0.x
+    description: A Helm chart for running Laravel or Statamic Apps
+    digest: ce99cb3113b5017ed683f9ea82fe183ff7c38b50d846f5b6cb4eaaf04b3d6cc4
+    home: https://github.com/okaufmann/helm-charts/tree/main/charts/laravel-app
+    icon: https://raw.githubusercontent.com/laravel/art/master/laravel-logo.svg
+    kubeVersion: '>=1.25.0-0'
+    maintainers:
+    - name: okaufmann
+      url: https://github.com/okaufmann
+    name: laravel-app
+    sources:
+    - https://github.com/okaufmann/helm-charts
+    - https://github.com/serversideup/docker-php
+    type: application
+    urls:
+    - https://github.com/okaufmann/helm-charts/releases/download/laravel-app-2.2.2/laravel-app-2.2.2.tgz
+    version: 2.2.2
+  - annotations:
+      artifacthub.io/changes: |
         - kind: fixed
           description: Statamic git jobs pass GIT_USER and GIT_EMAIL to every git call, so pull --rebase of unpushed content commits no longer fails with "Committer identity unknown".
       artifacthub.io/containsSecurityUpdates: "false"
@@ -3267,4 +3298,4 @@ entries:
     urls:
     - https://github.com/okaufmann/helm-charts/releases/download/uptime-operator-1.0.0/uptime-operator-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-08T16:53:03.978249724Z"
+generated: "2026-12-08T17:37:37.799906475Z"
