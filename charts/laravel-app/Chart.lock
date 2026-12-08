@@ -1,6 +1,6 @@
 dependencies:
 - name: valkey
-  repository: oci://registry-1.docker.io/bitnamicharts
-  version: 7.0.1
-digest: sha256:7e0167cb7882b75efd50c84a447777dc7f32b0930e3ecea1c3ff4e92d6044d6e
-generated: "2026-12-07T05:18:20.348169775Z"
+  repository: https://valkey.io/valkey-helm/
+  version: 1.1.0
+digest: sha256:cfc73948897f3fe8281914d137df9a72ad81e59957a55d48587e535ec9f726be
+generated: "2026-12-08T18:27:08.055732304Z"

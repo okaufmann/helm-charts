@@ -1,6 +1,6 @@
 # laravel-app
 
-![Version: 2.0.10](https://img.shields.io/badge/Version-2.0.10-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 3.0.0](https://img.shields.io/badge/Version-3.0.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 A Helm chart for running Laravel or Statamic Apps
 
@@ -39,9 +39,12 @@ a custom image with a different user.
 Values under `envs` are rendered into a ConfigMap and are not secret. Put
 `APP_KEY`, database credentials, and other sensitive values in one or more
 pre-created Secrets and list their names under `existingEnvSecrets`.
-Valkey authentication is enabled when the dependency is enabled. Prefer a
-pre-created `valkey.auth.existingSecret` so the Laravel application can consume
-the same password through `existingEnvSecrets`.
+Valkey runs from the official [valkey-io/valkey](https://github.com/valkey-io/valkey-helm)
+chart and `valkey/valkey` image. Authentication is on and the chart refuses to
+render without a password for the `default` user: set
+`valkey.auth.aclUsers.default.password` from a Secret-backed values file, or
+`valkey.auth.usersExistingSecret` with the key `default`, and give the
+application the same value as `REDIS_PASSWORD`.
 
 `networkPolicy.enabled` applies default-deny ingress and egress to application
 pods. Before enabling it, add egress rules for external databases, mail
@@ -87,7 +90,7 @@ Kubernetes: `>=1.25.0-0`
 
 | Repository | Name | Version |
 |------------|------|---------|
-| oci://registry-1.docker.io/bitnamicharts | valkey | 6.2.x |
+| https://valkey.io/valkey-helm/ | valkey | 1.1.x |
 
 ## Source Code
 
@@ -116,13 +119,29 @@ Major Changes to functions are documented with the version affected. **Before up
 | Statamic content links | 2.0.9 | Workloads wait `statamic.contentWaitSeconds` for the checkout and fail instead of serving image content. Components setting `command` (queue, scheduler, Octane) now run the linker explicitly, because overriding the entrypoint skips the s6 service that honours `STARTUP_SCRIPT_PATH`. | |
 | Statamic content linker | 2.0.12 | The linker is the container entrypoint whenever Statamic is enabled. FrankenPHP classic has no s6, so `STARTUP_SCRIPT_PATH` never ran and `content` stayed as the image directory unless `command` or Octane was set. | |
 | Statamic web command | 2.0.13 | The linker always gets args (`statamic.webCommand` when `app.command` and Octane are unset). Kubernetes drops the image CMD if `command` is set without `args`, so 2.0.12 exited after linking and the web pod crash-looped. | |
-| Statamic Git sync | 2.0.14 | `statamic.git.sync` is `commit` (Forge-style, default), `reset` (match origin, discard local PVC edits), or `preserve` (skip pull when dirty). Through 2.0.15 the clone Job never pushed. | |
-| Statamic Stache after git sync | 2.0.15 | Workloads wait for this Helm revision's clone Job, then rebuild the Redis Stache. Git reset updates files on the PVC; without a refresh GraphQL and the Control Panel keep serving the previous index (watcher is off when `APP_ENV` is production). | |
-| Statamic Git lock and push | 2.0.16 | Clone and commit Jobs `flock` the PVC, abort leftover rebase/merge state, and default `backoffLimit` is 1. When `statamic.git.push` is true the clone Job pushes after rebase so a deploy does not leave the volume ahead of origin. The CronJob still pushes Control Panel saves between deploys. | |
-| Statamic Git sync log | 2.0.17 | After `pull --rebase` the clone Job prints `Synced successfully.` so a quiet alpine/git Job does not look unfinished in `kubectl logs`. | |
-| Gateway API | 2.0.19 | `httpRoute` renders one HTTPRoute for the release. `httpRoute.uptimeBridge` adds an Ingress of class `uptime-only` with `tls.hosts` and no secret. `app.ingress` and `reverb.ingress` stay the Ingress API. | |
-| Gateway ListenerSet | 2.1.0 | `httpRoute.listenerSet` renders a ListenerSet with one HTTPS listener per hostname on the given Gateway. `clusterIssuer` makes cert-manager issue `secretName` (default `<fullname>-tls`) in the release namespace. The route attaches to the set unless `parentRefs` is given. | |
 | Valkey authentication | 2.0.0 | Authentication now defaults on and the insecure `yourpassword` placeholder was removed. | |
+| Official Valkey chart | 3.0.0 | Bitnami's Valkey chart (image `bitnami/valkey:latest`) was replaced by the official `valkey-io/valkey` chart with `valkey/valkey` pinned through `Chart.lock`. See [Upgrading to 3.0.0](#upgrading-to-300). | |
+
+### Upgrading to 3.0.0
+
+Releases without `valkey.enabled` need no changes. With Valkey:
+
+1. Rename the Valkey values: `valkey.auth.password` becomes
+   `valkey.auth.aclUsers.default.password` (or `valkey.auth.usersExistingSecret`
+   with the key `default`); `valkey.primary.persistence.*` becomes
+   `valkey.persistence.*`; `valkey.architecture` and `valkey.primary.*` go away.
+2. The Service is now named `<fullname>` instead of `<fullname>-primary`.
+   With `valkey.fullnameOverride: app-valkey`, set `REDIS_HOST: app-valkey`.
+3. To keep the data, set `valkey.persistence.existingClaim` to the Bitnami
+   volume, `valkey-data-<fullname>-primary-0`. Both charts keep the AOF at the
+   root of that volume. The official image runs as uid 1000 and `fsGroup: 1000`
+   makes the old files writable on volumes that support `fsGroup` (hcloud
+   volumes do; NFS does not). Without `existingClaim` the chart creates a new,
+   empty volume.
+
+Helm deletes the Bitnami StatefulSet and starts a Deployment with the
+`Recreate` strategy, so Valkey is down for the few seconds it takes to move
+the volume.
 
 ## Values
 
@@ -142,7 +161,7 @@ Major Changes to functions are documented with the version affected. **Before up
 | app.extraVolumes | list | `[]` |  |
 | app.image.pullPolicy | string | `"Always"` |  |
 | app.image.repository | string | `"serversideup/php"` |  |
-| app.image.tag | string | `"8.5-fpm-nginx"` |  |
+| app.image.tag | string | `"8.6-cli"` |  |
 | app.ingress.annotations | object | `{}` |  |
 | app.ingress.enabled | bool | `false` |  |
 | app.ingress.hosts[0].host | string | `"chart-example.local"` |  |
@@ -227,6 +246,25 @@ Major Changes to functions are documented with the version affected. **Before up
 | envs | object | `{}` |  |
 | existingEnvSecrets | list | `[]` |  |
 | global | object | `{}` |  |
+| httpRoute.annotations | object | `{}` |  |
+| httpRoute.enabled | bool | `false` |  |
+| httpRoute.hostnames | list | `[]` |  |
+| httpRoute.listenerSet.annotations | object | `{}` |  |
+| httpRoute.listenerSet.clusterIssuer | string | `""` |  |
+| httpRoute.listenerSet.enabled | bool | `false` |  |
+| httpRoute.listenerSet.gateway.name | string | `""` |  |
+| httpRoute.listenerSet.gateway.namespace | string | `""` |  |
+| httpRoute.listenerSet.name | string | `""` |  |
+| httpRoute.listenerSet.port | int | `443` |  |
+| httpRoute.listenerSet.secretName | string | `""` |  |
+| httpRoute.name | string | `""` |  |
+| httpRoute.parentRefs | list | `[]` |  |
+| httpRoute.rules | list | `[]` |  |
+| httpRoute.uptimeBridge.annotations | object | `{}` |  |
+| httpRoute.uptimeBridge.enabled | bool | `false` |  |
+| httpRoute.uptimeBridge.name | string | `""` |  |
+| httpRoute.uptimeBridge.service.name | string | `""` |  |
+| httpRoute.uptimeBridge.service.port | int | `80` |  |
 | imagePullSecrets | list | `[]` |  |
 | networkPolicy.egress.additionalRules | list | `[]` |  |
 | networkPolicy.enabled | bool | `false` |  |
@@ -252,7 +290,7 @@ Major Changes to functions are documented with the version affected. **Before up
 | queue.extraVolumes | list | `[]` |  |
 | queue.image.pullPolicy | string | `"Always"` |  |
 | queue.image.repository | string | `"serversideup/php"` |  |
-| queue.image.tag | string | `"8.5-cli"` |  |
+| queue.image.tag | string | `"8.6-cli"` |  |
 | queue.initCommands[0] | string | `"php artisan optimize"` |  |
 | queue.initCommands[1] | string | `"php artisan view:cache"` |  |
 | queue.lifecycle | object | `{}` |  |
@@ -287,7 +325,7 @@ Major Changes to functions are documented with the version affected. **Before up
 | reverb.extraVolumes | list | `[]` |  |
 | reverb.image.pullPolicy | string | `"Always"` |  |
 | reverb.image.repository | string | `"serversideup/php"` |  |
-| reverb.image.tag | string | `"8.5-cli"` |  |
+| reverb.image.tag | string | `"8.6-cli"` |  |
 | reverb.ingress.annotations | object | `{}` |  |
 | reverb.ingress.enabled | bool | `false` |  |
 | reverb.ingress.hosts[0].host | string | `"reverb.example.com"` |  |
@@ -340,7 +378,7 @@ Major Changes to functions are documented with the version affected. **Before up
 | scheduler.extraVolumes | list | `[]` |  |
 | scheduler.image.pullPolicy | string | `"Always"` |  |
 | scheduler.image.repository | string | `"serversideup/php"` |  |
-| scheduler.image.tag | string | `"8.5-cli"` |  |
+| scheduler.image.tag | string | `"8.6-cli"` |  |
 | scheduler.initCommands[0] | string | `"php artisan optimize"` |  |
 | scheduler.initCommands[1] | string | `"php artisan view:cache"` |  |
 | scheduler.lifecycle | object | `{}` |  |
@@ -368,7 +406,7 @@ Major Changes to functions are documented with the version affected. **Before up
 | statamic.git.email | string | `"statamic@example.com"` |  |
 | statamic.git.image.pullPolicy | string | `"IfNotPresent"` |  |
 | statamic.git.image.repository | string | `"alpine/git"` |  |
-| statamic.git.image.tag | string | `"2.54.0"` |  |
+| statamic.git.image.tag | string | `"v2.54.1"` |  |
 | statamic.git.message | string | `"Update from production [ci skip]"` |  |
 | statamic.git.nodeSelector | object | `{}` |  |
 | statamic.git.podSecurityContext.fsGroup | int | `33` |  |
@@ -378,8 +416,8 @@ Major Changes to functions are documented with the version affected. **Before up
 | statamic.git.podSecurityContext.runAsUser | int | `33` |  |
 | statamic.git.podSecurityContext.seccompProfile.type | string | `"RuntimeDefault"` |  |
 | statamic.git.push | bool | `true` |  |
-| statamic.git.sync | string | `"commit"` |  |
 | statamic.git.resources | object | `{}` |  |
+| statamic.git.sync | string | `"commit"` | rebase, then push when `push` is true so a deploy does not leave the volume ahead of origin. The CronJob still commits Control Panel saves between deploys. Never Statamic PHP. reset: discard local PVC edits and match origin (staging). preserve: skip pull when dirty. |
 | statamic.git.tolerations | list | `[]` |  |
 | statamic.git.ttlSecondsAfterFinished | int | `300` |  |
 | statamic.git.unpackLimit | int | `100000` |  |
@@ -393,15 +431,15 @@ Major Changes to functions are documented with the version affected. **Before up
 | statamic.repo.sshPrivateKey | string | `""` |  |
 | statamic.repo.sshUrl | string | `"git@github.com:org/repository.git"` |  |
 | statamic.schedule | string | `"*/10 * * * *"` |  |
-| valkey.architecture | string | `"standalone"` |  |
+| statamic.webCommand | string | `"exec frankenphp run --config /etc/frankenphp/Caddyfile --adapter caddyfile"` |  |
+| valkey.auth.aclUsers.default.permissions | string | `"~* &* +@all"` |  |
 | valkey.auth.enabled | bool | `true` |  |
-| valkey.auth.password | string | `""` |  |
 | valkey.enabled | bool | `false` |  |
-| valkey.primary.disableCommands[0] | string | `"FLUSHALL"` |  |
-| valkey.primary.persistence.accessModes[0] | string | `"ReadWriteOnce"` |  |
-| valkey.primary.persistence.enabled | bool | `true` |  |
-| valkey.primary.persistence.size | string | `"8Gi"` |  |
-| valkey.primary.persistence.storageClass | string | `""` |  |
+| valkey.extraConfig | string | `"appendonly yes\nsave \"\"\n"` |  |
+| valkey.persistence.enabled | bool | `true` |  |
+| valkey.persistence.existingClaim | string | `""` |  |
+| valkey.persistence.size | string | `"8Gi"` |  |
+| valkey.persistence.storageClass | string | `""` |  |
 | webRoot | string | `"/var/www/html"` |  |
 
 ----------------------------------------------

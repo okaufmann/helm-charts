@@ -1,16 +1,33 @@
 suite: valkey subchart
 templates:
-- charts/valkey/templates/primary/application.yaml
+- charts/valkey/templates/deploy_valkey.yaml
 - charts/valkey/templates/configmap.yaml
-- charts/valkey/templates/health-configmap.yaml
-- charts/valkey/templates/scripts-configmap.yaml
+- charts/valkey/templates/init_config.yaml
 - charts/valkey/templates/secret.yaml
 set:
   valkey.enabled: true
+  valkey.auth.aclUsers.default.password: secret
 tests:
-- it: pins the Valkey image by digest instead of following latest
-  template: charts/valkey/templates/primary/application.yaml
+- it: runs the official image with a version tag, not latest
+  template: charts/valkey/templates/deploy_valkey.yaml
   asserts:
   - matchRegex:
       path: spec.template.spec.containers[0].image
-      pattern: "bitnami/valkey@sha256:[0-9a-f]{64}$"
+      pattern: "^docker.io/valkey/valkey:\\d+\\.\\d+\\.\\d+$"
+- it: keeps AOF persistence so pre-3.0 Bitnami volumes load
+  template: charts/valkey/templates/configmap.yaml
+  asserts:
+  - matchRegex:
+      path: data["valkey.conf"]
+      pattern: "appendonly yes"
+- it: mounts an existing Bitnami claim
+  template: charts/valkey/templates/deploy_valkey.yaml
+  set:
+    valkey.persistence.existingClaim: valkey-data-app-valkey-primary-0
+  asserts:
+  - contains:
+      path: spec.template.spec.volumes
+      content:
+        name: valkey-data
+        persistentVolumeClaim:
+          claimName: valkey-data-app-valkey-primary-0

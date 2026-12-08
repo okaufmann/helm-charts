@@ -586,53 +586,33 @@ scheduler:
   command: php artisan schedule:work
 
 valkey:
-  # https://artifacthub.io/packages/helm/bitnami/valkey
+  # Official chart and image: https://github.com/valkey-io/valkey-helm
+  # The image tag follows the chart's appVersion, so Chart.lock pins Valkey.
   enabled: false
 
-  # Bitnami publishes free images only as "latest", so every pod restart could
-  # pull a new Valkey version. The digest pins one build of latest; Renovate
-  # opens a PR when Bitnami publishes a new one. Override valkey.image.digest
-  # to move to another build.
-  image:
-    # renovate: datasource=docker depName=bitnami/valkey currentValue=latest
-    digest: sha256:46cb2829ec1ea405424367e3dde952b31d31a39430c068faff0fd3fb81809d6e
+  # Laravel queues, cache and sessions: keep every write (AOF) like the
+  # Bitnami chart before 3.0 did, so its volumes load unchanged.
+  extraConfig: |
+    appendonly yes
+    save ""
 
   auth:
     enabled: true
-    # Empty lets the dependency generate a random password. Prefer
-    # auth.existingSecret so the application can consume the same credential.
-    password: ""
+    # Set the default user's password here (from a Secret-backed values file)
+    # or in auth.usersExistingSecret under the key "default", and give the
+    # application the same value as REDIS_PASSWORD.
+    aclUsers:
+      default:
+        permissions: "~* &* +@all"
 
-  ## @param architecture Valkey architecture. Allowed values: `standalone` or `replication`
-  ##
-  architecture: standalone
-
-  primary:
-    disableCommands:
-    - FLUSHALL
-
-    persistence:
-      ## @param primary.persistence.enabled Enable persistence on Valkey primary nodes using Persistent Volume Claims
-      ##
-      enabled: true
-
-      ## @param primary.persistence.storageClass Persistent Volume storage class
-      ## If defined, storageClassName: <storageClass>
-      ## If set to "-", storageClassName: "", which disables dynamic provisioning
-      ## If undefined (the default) or set to null, no storageClassName spec is set, choosing the default provisioner
-      ##
-      storageClass: ""
-
-      ## @param primary.persistence.accessModes Persistent Volume access modes
-      ##
-      accessModes:
-      - ReadWriteOnce
-
-      ## @param primary.persistence.size Persistent Volume size
-      ##
-      size: 8Gi
-
-  # any other Valkey-specific overrides...
+  persistence:
+    enabled: true
+    size: 8Gi
+    # Empty uses the cluster's default storage class.
+    storageClass: ""
+    # Reuse the volume of a pre-3.0 Bitnami release, e.g.
+    # valkey-data-<fullname>-primary-0.
+    existingClaim: ""
 
 # Attaches this release to a Gateway. The Gateway itself is not created here.
 # Put a longer path before `/`. backend.name is the Service to call.

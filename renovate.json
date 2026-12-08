@@ -23,16 +23,6 @@
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: extractVersion=(?<extractVersion>\\S+))?(?: versioning=(?<versioning>\\S+))?\\nappVersion:\\s+[\"']?(?<currentValue>[^\"'\\s]+)[\"']?"
       ]
-    },
-    {
-      "customType": "regex",
-      "description": "Update image digests pinned with a # renovate comment in values.yaml",
-      "managerFilePatterns": [
-        "/(^|/)values\\.yaml$/"
-      ],
-      "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) currentValue=(?<currentValue>\\S+)\\n\\s*digest:\\s+(?<currentDigest>sha256:[a-f0-9]{64})"
-      ]
     }
   ],
   "packageRules": [
@@ -64,7 +54,7 @@
           "matchStrings": [
             "(?:^|\\n)version:\\s+\"(?<version>[^\"]+)\""
           ],
-          "bumpType": "{{#if (equals updateType 'digest')}}patch{{else if isPatch}}patch{{else}}minor{{/if}}"
+          "bumpType": "{{#if isPatch}}patch{{else}}minor{{/if}}"
         }
       ]
     }
