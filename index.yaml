@@ -283,6 +283,35 @@ entries:
   - annotations:
       artifacthub.io/changes: |
         - kind: changed
+          description: "Valkey chart 1.1.1 with valkey/valkey 9.2.2 (was 1.1.0 with 9.2.1)."
+      artifacthub.io/containsSecurityUpdates: "false"
+    apiVersion: v2
+    appVersion: 13.0.0
+    created: "2026-12-15T08:54:31.480580187Z"
+    dependencies:
+    - condition: valkey.enabled
+      name: valkey
+      repository: https://valkey.io/valkey-helm/
+      version: 1.1.x
+    description: A Helm chart for running Laravel or Statamic Apps
+    digest: 795a34c8055659cf436c9dbb09232733bcf94d8799d2d41ca844612e9812e86f
+    home: https://github.com/okaufmann/helm-charts/tree/main/charts/laravel-app
+    icon: https://raw.githubusercontent.com/laravel/art/master/laravel-logo.svg
+    kubeVersion: '>=1.25.0-0'
+    maintainers:
+    - name: okaufmann
+      url: https://github.com/okaufmann
+    name: laravel-app
+    sources:
+    - https://github.com/okaufmann/helm-charts
+    - https://github.com/serversideup/docker-php
+    type: application
+    urls:
+    - https://github.com/okaufmann/helm-charts/releases/download/laravel-app-3.0.1/laravel-app-3.0.1.tgz
+    version: 3.0.1
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: changed
           description: "Breaking: Valkey runs from the official valkey-io/valkey chart and valkey/valkey image (9.2.1, pinned by Chart.lock) instead of Bitnami's latest-only image. See the 3.0.0 upgrade notes."
       artifacthub.io/containsSecurityUpdates: "false"
     apiVersion: v2
@@ -3379,4 +3408,4 @@ entries:
     urls:
     - https://github.com/okaufmann/helm-charts/releases/download/uptime-operator-1.0.0/uptime-operator-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-14T06:41:05.038517263Z"
+generated: "2026-12-15T08:54:31.480874268Z"
