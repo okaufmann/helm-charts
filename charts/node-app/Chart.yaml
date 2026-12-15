@@ -11,13 +11,13 @@ kubeVersion: ">=1.25.0-0"
 annotations:
   artifacthub.io/changes: |
     - kind: changed
-      description: httpRoute.listenerSet serves every hostname from one secret (default <fullname>-tls), so an existing Ingress certificate is reused.
+      description: "Breaking: Valkey runs from the official valkey-io/valkey chart and valkey/valkey image (9.2.2, pinned by Chart.lock) instead of Bitnami's chart. See the 2.0.0 upgrade notes in the README."
   artifacthub.io/containsSecurityUpdates: "false"
 type: application
-version: "1.1.1"
+version: "2.0.0"
 appVersion: "22.0.0"
 dependencies:
 - name: valkey
   condition: valkey.enabled
-  version: "6.2.x"
-  repository: oci://registry-1.docker.io/bitnamicharts
+  version: "1.1.x"
+  repository: https://valkey.io/valkey-helm/

@@ -148,20 +148,33 @@ app:
     tls: []
 
 valkey:
+  # Official chart and image: https://github.com/valkey-io/valkey-helm
+  # The image tag follows the chart's appVersion, so Chart.lock pins Valkey.
   enabled: false
+
+  # Keep every write (AOF) like the Bitnami chart before 2.0 did, so its
+  # volumes load unchanged.
+  extraConfig: |
+    appendonly yes
+    save ""
+
   auth:
     enabled: true
-    password: ""
-  architecture: standalone
-  primary:
-    disableCommands:
-    - FLUSHALL
-    persistence:
-      enabled: true
-      storageClass: ""
-      accessModes:
-      - ReadWriteOnce
-      size: 8Gi
+    # Set the default user's password here (from a Secret-backed values file)
+    # or in auth.usersExistingSecret under the key "default", and give the
+    # application the same value.
+    aclUsers:
+      default:
+        permissions: "~* &* +@all"
+
+  persistence:
+    enabled: true
+    size: 8Gi
+    # Empty uses the cluster's default storage class.
+    storageClass: ""
+    # Reuse the volume of a pre-2.0 Bitnami release, e.g.
+    # valkey-data-<fullname>-primary-0.
+    existingClaim: ""
 
 # Attaches this release to a Gateway. The Gateway itself is not created here.
 # Put a longer path before `/`. backend.name is the Service to call.
