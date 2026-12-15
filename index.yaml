@@ -2819,6 +2819,33 @@ entries:
   - annotations:
       artifacthub.io/changes: |
         - kind: changed
+          description: "Breaking: Valkey runs from the official valkey-io/valkey chart and valkey/valkey image (9.2.2, pinned by Chart.lock) instead of Bitnami's chart. See the 2.0.0 upgrade notes in the README."
+      artifacthub.io/containsSecurityUpdates: "false"
+    apiVersion: v2
+    appVersion: 22.0.0
+    created: "2026-12-15T23:13:52.708647953Z"
+    dependencies:
+    - condition: valkey.enabled
+      name: valkey
+      repository: https://valkey.io/valkey-helm/
+      version: 1.1.x
+    description: A Helm chart for running Node.js HTTP apps (Nuxt, Nitro, and similar)
+    digest: da4927d03ca3633d91397c8f33fa4875ec7d14ac68cc8123bc14d6e027d5fa67
+    home: https://github.com/okaufmann/helm-charts/tree/main/charts/node-app
+    kubeVersion: '>=1.25.0-0'
+    maintainers:
+    - name: okaufmann
+      url: https://github.com/okaufmann
+    name: node-app
+    sources:
+    - https://github.com/okaufmann/helm-charts
+    type: application
+    urls:
+    - https://github.com/okaufmann/helm-charts/releases/download/node-app-2.0.0/node-app-2.0.0.tgz
+    version: 2.0.0
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: changed
           description: httpRoute.listenerSet serves every hostname from one secret (default <fullname>-tls), so an existing Ingress certificate is reused.
       artifacthub.io/containsSecurityUpdates: "false"
     apiVersion: v2
@@ -3408,4 +3435,4 @@ entries:
     urls:
     - https://github.com/okaufmann/helm-charts/releases/download/uptime-operator-1.0.0/uptime-operator-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-15T08:54:31.480874268Z"
+generated: "2026-12-15T23:13:52.708948169Z"
