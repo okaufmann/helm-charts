@@ -89,6 +89,12 @@ data:
       fi
     }
 
+    # Tells PHP to rebuild the Stache: init.sh refreshes it and removes the
+    # marker. Files under .git do not dirty the working tree.
+    mark_stache_stale() {
+      date -u +%Y-%m-%dT%H:%M:%SZ > /data/.git/statamic-stache-invalidate
+    }
+
     push_if_ahead() {
       if [ "${GIT_PUSH:-}" != "true" ]; then
         return 0
@@ -117,7 +123,7 @@ data:
       if [ -n "${RELEASE_REVISION:-}" ]; then
         printf '%s\n' "$RELEASE_REVISION" > /data/.git/statamic-clone-revision
       fi
-      date -u +%Y-%m-%dT%H:%M:%SZ > /data/.git/statamic-stache-invalidate
+      mark_stache_stale
     }
 
     if [ ! -d /data/.git ]; then
@@ -223,6 +229,14 @@ data:
     fi
 
     git_safe fetch origin
+    before_pull="$(git_safe rev-parse HEAD)"
     pull_origin
+    # HEAD only moves here when origin had commits this checkout lacked. PHP
+    # has not seen those files, so the stache-refresh container rebuilds the
+    # Stache. Mark before pushing so a failed push cannot lose the refresh.
+    if [ "$(git_safe rev-parse HEAD)" != "$before_pull" ]; then
+      echo "Pulled new commits from origin; marking the Stache stale."
+      mark_stache_stale
+    fi
     push_if_ahead
 {{- end }}

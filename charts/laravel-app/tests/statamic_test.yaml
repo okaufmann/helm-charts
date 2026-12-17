@@ -271,7 +271,7 @@ tests:
       pattern: "Reset complete"
   - matchRegex:
       path: data["clone.sh"]
-      pattern: "statamic-stache-invalidate"
+      pattern: "mark_stache_stale"
   - matchRegex:
       path: data["clone.sh"]
       pattern: "statamic-clone-revision"
@@ -303,11 +303,64 @@ tests:
     statamic.git.message: "content: \"quoted\"; echo safe"
   asserts:
   - equal:
-      path: spec.jobTemplate.spec.template.spec.containers[0].env[0].name
+      path: spec.jobTemplate.spec.template.spec.initContainers[0].env[0].name
       value: REPO_BRANCH
   - equal:
-      path: spec.jobTemplate.spec.template.spec.containers[0].env[3].value
+      path: spec.jobTemplate.spec.template.spec.initContainers[0].env[3].value
       value: "content: \"quoted\"; echo safe"
+- it: marks the Stache stale when the commit job pulled commits from origin
+  template: templates/statamic/git-scripts-configmap.yaml
+  asserts:
+  # Marking must come after the pull and before the push, which can fail.
+  - matchRegex:
+      path: data["commit.sh"]
+      pattern: 'before_pull="\$\(git_safe rev-parse HEAD\)"\n\s*pull_origin\n[\s\S]*mark_stache_stale\n\s*fi\n\s*push_if_ahead'
+  - matchRegex:
+      path: data["git-common.sh"]
+      pattern: "statamic-stache-invalidate"
+- it: refreshes the Stache with the app image after the commit job ran
+  template: templates/statamic/git-commit-cronjob.yaml
+  set:
+    app.image.repository: example/app
+    app.image.tag: "4.5.6"
+    app.resources.limits.memory: 512Mi
+    existingEnvSecrets: [app-secrets]
+  asserts:
+  - equal:
+      path: spec.jobTemplate.spec.template.spec.initContainers[0].command
+      value: [/scripts/commit.sh]
+  - equal:
+      path: spec.jobTemplate.spec.template.spec.containers[0].image
+      value: example/app:4.5.6
+  # init.sh links the checkout, refreshes the Stache if it is marked stale,
+  # then execs its args. `true` makes the pod exit afterwards.
+  - equal:
+      path: spec.jobTemplate.spec.template.spec.containers[0].command
+      value: ["/app/init.sh"]
+  - equal:
+      path: spec.jobTemplate.spec.template.spec.containers[0].args
+      value: ["true"]
+  - contains:
+      path: spec.jobTemplate.spec.template.spec.containers[0].volumeMounts
+      content:
+        name: data
+        mountPath: /data/git
+  - contains:
+      path: spec.jobTemplate.spec.template.spec.containers[0].envFrom
+      content:
+        configMapRef:
+          name: RELEASE-NAME-laravel-app-config
+  - contains:
+      path: spec.jobTemplate.spec.template.spec.containers[0].envFrom
+      content:
+        secretRef:
+          name: app-secrets
+  - equal:
+      path: spec.jobTemplate.spec.template.spec.containers[0].resources.limits.memory
+      value: 512Mi
+  - equal:
+      path: spec.jobTemplate.spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation
+      value: false
 - it: omits the commit CronJob when git push is disabled
   template: templates/statamic/git-commit-cronjob.yaml
   set:
