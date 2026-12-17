@@ -1,6 +1,6 @@
 # laravel-app
 
-![Version: 3.0.1](https://img.shields.io/badge/Version-3.0.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 3.0.2](https://img.shields.io/badge/Version-3.0.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 A Helm chart for running Laravel or Statamic Apps
 
@@ -121,6 +121,7 @@ Major Changes to functions are documented with the version affected. **Before up
 | Statamic web command | 2.0.13 | The linker always gets args (`statamic.webCommand` when `app.command` and Octane are unset). Kubernetes drops the image CMD if `command` is set without `args`, so 2.0.12 exited after linking and the web pod crash-looped. | |
 | Valkey authentication | 2.0.0 | Authentication now defaults on and the insecure `yourpassword` placeholder was removed. | |
 | Official Valkey chart | 3.0.0 | Bitnami's Valkey chart (image `bitnami/valkey:latest`) was replaced by the official `valkey-io/valkey` chart with `valkey/valkey` pinned through `Chart.lock`. See [Upgrading to 3.0.0](#upgrading-to-300). | |
+| Statamic Stache after pulls | 3.0.2 | The commit CronJob runs `commit.sh` as an init container, then a `stache-refresh` container with the app image. When the pull brought commits from origin, that container rebuilds the Stache, so content pushed to the repository goes live within `statamic.schedule` instead of at the next rollout. This needs a cache store the web pods share, such as `CACHE_STORE=redis`; with a file cache the rebuilt Stache stays in the CronJob pod. | |
 
 ### Upgrading to 3.0.0
 

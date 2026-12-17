@@ -1,4 +1,5 @@
 {{- if and .Values.statamic.enabled (not (eq .Values.statamic.git.push false)) }}
+{{- $containerSecurityContext := mustMergeOverwrite (deepCopy (.Values.containerSecurityContext | default dict)) (.Values.app.containerSecurityContext | default dict) -}}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -47,7 +48,14 @@ spec:
             configMap:
               name: {{ include "laravel-app.fullname" . }}-statamic-git-scripts
               defaultMode: 0550
-          containers:
+          - name: init-script
+            configMap:
+              name: {{ include "laravel-app.fullname" . }}-init-script
+              defaultMode: 0550
+          - name: runtime-cache
+            emptyDir:
+              sizeLimit: {{ .Values.app.runtimeCache.sizeLimit | quote }}
+          initContainers:
           - name: git-commit
             image: "{{ .Values.statamic.git.image.repository }}:{{ .Values.statamic.git.image.tag }}"
             imagePullPolicy: {{ .Values.statamic.git.image.pullPolicy }}
@@ -79,6 +87,35 @@ spec:
             {{- include "laravel-app.statamicGitNssMounts" . | nindent 12 }}
             resources:
               {{- toYaml .Values.statamic.git.resources | nindent 14 }}
+          containers:
+          # commit.sh marks the Stache stale when the pull brought commits from
+          # origin. Control Panel saves update the Stache themselves; files
+          # changed by a pull do not, because the watcher is off in production.
+          # alpine/git has no PHP, so the app image runs the same linker as the
+          # workloads: it refreshes the Stache if the marker exists and exits.
+          # This reaches the web pods only through a shared cache store.
+          - name: stache-refresh
+            image: "{{ .Values.app.image.repository }}:{{ .Values.app.image.tag | default .Chart.AppVersion }}"
+            imagePullPolicy: {{ .Values.app.image.pullPolicy }}
+            securityContext:
+              {{- toYaml $containerSecurityContext | nindent 14 }}
+            command: ["/app/init.sh"]
+            args: ["true"]
+            volumeMounts:
+            - name: runtime-cache
+              mountPath: {{ .Values.webRoot }}/bootstrap/cache
+            - name: data
+              mountPath: /data/git
+            - name: init-script
+              mountPath: /app/init.sh
+              subPath: init.sh
+              readOnly: true
+            envFrom:
+              {{- include "laravel-app.envFrom" . | nindent 14 }}
+            {{- with .Values.app.resources }}
+            resources:
+              {{- toYaml . | nindent 14 }}
+            {{- end }}
           {{- with .Values.statamic.git.nodeSelector }}
           nodeSelector:
             {{- toYaml . | nindent 12 }}

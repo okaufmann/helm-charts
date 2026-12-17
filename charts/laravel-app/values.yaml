@@ -111,6 +111,10 @@ statamic:
     # backoffLimit stacked overlapping rebase pods on NFS.
     backoffLimit: 1
 
+  # How often the commit CronJob commits Control Panel saves and pulls origin.
+  # Commits pulled from origin trigger a Stache refresh in the same pod. It
+  # reaches the web pods only through a cache store they share (Redis or
+  # Valkey); with CACHE_STORE=file the rebuilt Stache stays in the CronJob pod.
   schedule: "*/10 * * * *"
 
   # How long each workload waits for the clone Job to populate the PVC before
