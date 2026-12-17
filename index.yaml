@@ -282,6 +282,35 @@ entries:
   laravel-app:
   - annotations:
       artifacthub.io/changes: |
+        - kind: added
+          description: "The Statamic commit CronJob refreshes the Stache after it pulled commits from origin."
+      artifacthub.io/containsSecurityUpdates: "false"
+    apiVersion: v2
+    appVersion: 13.0.0
+    created: "2026-12-17T13:41:12.559086465Z"
+    dependencies:
+    - condition: valkey.enabled
+      name: valkey
+      repository: https://valkey.io/valkey-helm/
+      version: 1.1.x
+    description: A Helm chart for running Laravel or Statamic Apps
+    digest: c7ce1565ad5ac2be6cbf4b796587aac05dd456cb98ac085aec1391abd3f73a51
+    home: https://github.com/okaufmann/helm-charts/tree/main/charts/laravel-app
+    icon: https://raw.githubusercontent.com/laravel/art/master/laravel-logo.svg
+    kubeVersion: '>=1.25.0-0'
+    maintainers:
+    - name: okaufmann
+      url: https://github.com/okaufmann
+    name: laravel-app
+    sources:
+    - https://github.com/okaufmann/helm-charts
+    - https://github.com/serversideup/docker-php
+    type: application
+    urls:
+    - https://github.com/okaufmann/helm-charts/releases/download/laravel-app-3.0.2/laravel-app-3.0.2.tgz
+    version: 3.0.2
+  - annotations:
+      artifacthub.io/changes: |
         - kind: changed
           description: "Valkey chart 1.1.1 with valkey/valkey 9.2.2 (was 1.1.0 with 9.2.1)."
       artifacthub.io/containsSecurityUpdates: "false"
@@ -3435,4 +3464,4 @@ entries:
     urls:
     - https://github.com/okaufmann/helm-charts/releases/download/uptime-operator-1.0.0/uptime-operator-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-15T23:13:52.708948169Z"
+generated: "2026-12-17T13:41:12.5593442Z"
