@@ -13,7 +13,16 @@ repositoryID: 1b515a3e-211f-4958-b59a-5f4be569edd3
 owners: # (optional, used to claim repository ownership)
 - name: okaufmann
   email: okaufmann91@gmail.com
-# ignore: # (optional, packages that should not be indexed by Artifact Hub)
-#   - name: package1
-#   - name: package2 # Exact match
-#     version: beta # Regular expression (when omitted, all versions are ignored)
+# These released archives carry an unquoted artifacthub.io/changes description
+# ("Optional httpRoute.listenerSet: own HTTPS listeners ...") that Artifact Hub
+# cannot parse, so it logs a tracking error for each of them on every run.
+# Later versions of each chart supersede them.
+ignore: # (optional, packages that should not be indexed by Artifact Hub)
+- name: laravel-app
+  version: '^2\.1\.0$' # Regular expression
+- name: mailpit
+  version: '^1\.1\.0$'
+- name: node-app
+  version: '^1\.1\.0$'
+- name: paperless-ngx
+  version: '^1\.3\.0$'
