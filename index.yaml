@@ -2703,6 +2703,29 @@ entries:
   - annotations:
       artifacthub.io/changes: |
         - kind: added
+          description: httpRoute renders a Gateway API HTTPRoute (optionally with a ListenerSet), the same option as in laravel-app.
+      artifacthub.io/containsSecurityUpdates: "false"
+    apiVersion: v2
+    appVersion: 0.2.0
+    created: "2026-12-21T11:50:19.582064177Z"
+    description: A Helm chart for running Laravel for Go applications (one binary
+      for web, migrations, scheduler, and queue)
+    digest: fe259ad5cd5a2bf12ff91a6cd702d9ebd1d3c299abe77b38f0ac82603dc5c7d1
+    home: https://github.com/okaufmann/helm-charts/tree/main/charts/laravel-go-app
+    kubeVersion: '>=1.25.0-0'
+    maintainers:
+    - name: okaufmann
+      url: https://github.com/okaufmann
+    name: laravel-go-app
+    sources:
+    - https://github.com/okaufmann/helm-charts
+    type: application
+    urls:
+    - https://github.com/okaufmann/helm-charts/releases/download/laravel-go-app-0.2.0/laravel-go-app-0.2.0.tgz
+    version: 0.2.0
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: added
           description: First release. Web with migrations as init container, scheduler, and optional queue worker; envs and secretEnvs roll out pods through checksums.
       artifacthub.io/containsSecurityUpdates: "false"
     apiVersion: v2
@@ -3464,4 +3487,4 @@ entries:
     urls:
     - https://github.com/okaufmann/helm-charts/releases/download/uptime-operator-1.0.0/uptime-operator-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-17T13:41:12.5593442Z"
+generated: "2026-12-21T11:50:19.582288472Z"
