@@ -11,8 +11,8 @@ kubeVersion: ">=1.25.0-0"
 annotations:
   artifacthub.io/changes: |
     - kind: added
-      description: First release. Web with migrations as init container, scheduler, and optional queue worker; envs and secretEnvs roll out pods through checksums.
+      description: httpRoute renders a Gateway API HTTPRoute (optionally with a ListenerSet), the same option as in laravel-app.
   artifacthub.io/containsSecurityUpdates: "false"
 type: application
-version: "0.1.0"
+version: "0.2.0"
 appVersion: "0.2.0"

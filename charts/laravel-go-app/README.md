@@ -34,3 +34,33 @@ value and upgrading the release restarts the pods with it. With Flux, keep
 
 `existingEnvSecrets` adds Secrets the chart does not manage. The chart cannot
 see their content, so changing them does not restart the pods.
+
+## Routing
+
+`httpRoute` renders a Gateway API HTTPRoute, the same option as in
+`laravel-app`. Point `parentRefs` at the shared Gateway and list each path with
+its backend; the first matching rule wins, so put `/app` (Reverb) before `/`.
+`app.ingress` still works for clusters without the Gateway API.
+
+```yaml
+httpRoute:
+  enabled: true
+  annotations:
+    uptime-kuma.io/monitor: "true"
+  parentRefs:
+    - name: public
+      namespace: gateway
+  hostnames:
+    - app.example.com
+  rules:
+    - path: /app
+      timeouts:
+        request: 3600s
+      backend:
+        name: app-reverb
+        port: 8080
+    - path: /
+      backend:
+        name: app
+        port: 80
+```

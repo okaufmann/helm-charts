@@ -1,0 +1,59 @@
+suite: httproute
+templates:
+- templates/httproute.yaml
+tests:
+- it: renders nothing unless enabled
+  asserts:
+  - hasDocuments:
+      count: 0
+- it: routes /app to reverb and the rest to the app on the shared gateway
+  set:
+    fullnameOverride: cheeklist
+    httpRoute.enabled: true
+    httpRoute.annotations:
+      uptime-kuma.io/monitor: "true"
+    httpRoute.parentRefs:
+    - name: public
+      namespace: gateway
+    httpRoute.hostnames:
+    - cheeklist.box15.ch
+    httpRoute.rules:
+    - path: /app
+      timeouts:
+        request: 3600s
+      backend:
+        name: cheeklist-reverb
+        port: 8080
+    - path: /
+      backend:
+        name: cheeklist
+        port: 80
+  asserts:
+  - hasDocuments:
+      count: 1
+  - isKind:
+      of: HTTPRoute
+  - equal:
+      path: spec.parentRefs[0].namespace
+      value: gateway
+  - equal:
+      path: spec.rules[0].matches[0].path.value
+      value: /app
+  - equal:
+      path: spec.rules[0].timeouts.request
+      value: 3600s
+  - equal:
+      path: spec.rules[1].backendRefs[0].name
+      value: cheeklist
+  - equal:
+      path: metadata.annotations["uptime-kuma.io/monitor"]
+      value: "true"
+- it: fails without parentRefs or a listener set
+  set:
+    httpRoute.enabled: true
+    httpRoute.hostnames: [a.example.com]
+    httpRoute.rules:
+    - backend: {name: x, port: 80}
+  asserts:
+  - failedTemplate:
+      errorMessage: httpRoute needs parentRefs or listenerSet.enabled
