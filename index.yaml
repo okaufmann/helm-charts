@@ -283,6 +283,35 @@ entries:
   - annotations:
       artifacthub.io/changes: |
         - kind: added
+          description: "secretEnvs renders sensitive environment variables into a Secret and restarts the pods when a value changes."
+      artifacthub.io/containsSecurityUpdates: "false"
+    apiVersion: v2
+    appVersion: 13.0.0
+    created: "2026-12-22T11:23:08.653858043Z"
+    dependencies:
+    - condition: valkey.enabled
+      name: valkey
+      repository: https://valkey.io/valkey-helm/
+      version: 1.1.x
+    description: A Helm chart for running Laravel or Statamic Apps
+    digest: 8e912cd6fffc013c0f728f6a6b3e7d4d5d7c385943440b6a712009b1d582c37e
+    home: https://github.com/okaufmann/helm-charts/tree/main/charts/laravel-app
+    icon: https://raw.githubusercontent.com/laravel/art/master/laravel-logo.svg
+    kubeVersion: '>=1.25.0-0'
+    maintainers:
+    - name: okaufmann
+      url: https://github.com/okaufmann
+    name: laravel-app
+    sources:
+    - https://github.com/okaufmann/helm-charts
+    - https://github.com/serversideup/docker-php
+    type: application
+    urls:
+    - https://github.com/okaufmann/helm-charts/releases/download/laravel-app-3.1.0/laravel-app-3.1.0.tgz
+    version: 3.1.0
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: added
           description: "The Statamic commit CronJob refreshes the Stache after it pulled commits from origin."
       artifacthub.io/containsSecurityUpdates: "false"
     apiVersion: v2
@@ -3487,4 +3516,4 @@ entries:
     urls:
     - https://github.com/okaufmann/helm-charts/releases/download/uptime-operator-1.0.0/uptime-operator-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-21T11:50:19.582288472Z"
+generated: "2026-12-22T11:23:08.654591846Z"
