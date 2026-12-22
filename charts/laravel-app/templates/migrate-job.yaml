@@ -46,9 +46,13 @@ spec:
         volumeMounts:
         - name: runtime-cache
           mountPath: {{ .Values.webRoot }}/bootstrap/cache
-        {{- with .Values.existingEnvSecrets }}
+        {{- if or .Values.secretEnvs .Values.existingEnvSecrets }}
         envFrom:
-          {{- range . }}
+          {{- if .Values.secretEnvs }}
+          - secretRef:
+              name: {{ include "laravel-app.fullname" . }}-migrate-secrets
+          {{- end }}
+          {{- range .Values.existingEnvSecrets }}
           - secretRef:
               name: {{ . | quote }}
           {{- end }}

@@ -21,6 +21,9 @@ spec:
     metadata:
       annotations:
         checksum/config: {{ include (print $.Template.BasePath "/configmap-envs.yaml") . | sha256sum }}
+        {{- if .Values.secretEnvs }}
+        checksum/secret: {{ include (print $.Template.BasePath "/secret-envs.yaml") . | sha256sum }}
+        {{- end }}
         {{- with .Values.reverb.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}

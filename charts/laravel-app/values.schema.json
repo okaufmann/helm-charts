@@ -13,6 +13,12 @@
         "type": ["string", "number", "integer", "boolean"]
       }
     },
+    "secretEnvs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": ["string", "number", "integer", "boolean"]
+      }
+    },
     "existingEnvSecrets": {
       "type": "array",
       "items": { "type": "string", "minLength": 1 },

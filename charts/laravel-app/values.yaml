@@ -2,11 +2,17 @@ global: {}
 
 # Non-sensitive environment variables shared by all application workloads.
 # Never put APP_KEY, database passwords, or other secrets here: this renders
-# into a ConfigMap. Use existingEnvSecrets for sensitive values.
+# into a ConfigMap. Use secretEnvs for sensitive values.
 envs: {}
 
+# Sensitive environment variables, rendered into a Secret. Pass them from an
+# encrypted values file (for example a SOPS secret via Flux valuesFrom).
+# Changing a value restarts the pods.
+secretEnvs: {}
+
 # Existing Secrets whose keys are exposed as environment variables to the app,
-# queue, scheduler, reverb, and their init/migration containers.
+# queue, scheduler, reverb, and their init/migration containers. The chart
+# cannot see their content, so changing them does not restart the pods.
 existingEnvSecrets: []
 
 imagePullSecrets: []

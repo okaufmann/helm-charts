@@ -1,6 +1,6 @@
 # laravel-app
 
-![Version: 3.0.2](https://img.shields.io/badge/Version-3.0.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 3.1.0](https://img.shields.io/badge/Version-3.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 A Helm chart for running Laravel or Statamic Apps
 
@@ -37,8 +37,14 @@ Kubernetes API token. The default `serversideup/php` Debian image runs as
 a custom image with a different user.
 
 Values under `envs` are rendered into a ConfigMap and are not secret. Put
-`APP_KEY`, database credentials, and other sensitive values in one or more
-pre-created Secrets and list their names under `existingEnvSecrets`.
+`APP_KEY`, database credentials, and other sensitive values under `secretEnvs`,
+which renders into a Secret. Every pod carries a checksum of both, so changing a
+value and upgrading the release restarts the pods with it. With Flux, keep
+`secretEnvs` in a SOPS-encrypted values file passed through `valuesFrom`.
+
+`existingEnvSecrets` adds pre-created Secrets by name. The chart cannot see
+their content, so changing them does not restart the pods.
+
 Valkey runs from the official [valkey-io/valkey](https://github.com/valkey-io/valkey-helm)
 chart and `valkey/valkey` image. Authentication is on and the chart refuses to
 render without a password for the `default` user: set
@@ -122,6 +128,7 @@ Major Changes to functions are documented with the version affected. **Before up
 | Valkey authentication | 2.0.0 | Authentication now defaults on and the insecure `yourpassword` placeholder was removed. | |
 | Official Valkey chart | 3.0.0 | Bitnami's Valkey chart (image `bitnami/valkey:latest`) was replaced by the official `valkey-io/valkey` chart with `valkey/valkey` pinned through `Chart.lock`. See [Upgrading to 3.0.0](#upgrading-to-300). | |
 | Statamic Stache after pulls | 3.0.2 | The commit CronJob runs `commit.sh` as an init container, then a `stache-refresh` container with the app image. When the pull brought commits from origin, that container rebuilds the Stache, so content pushed to the repository goes live within `statamic.schedule` instead of at the next rollout. This needs a cache store the web pods share, such as `CACHE_STORE=redis`; with a file cache the rebuilt Stache stays in the CronJob pod. | |
+| Secret environment values | 3.1.0 | `secretEnvs` renders into a Secret and restarts the pods when a value changes. Move sensitive keys from `envs`, which renders into a ConfigMap. | |
 
 ### Upgrading to 3.0.0
 
@@ -393,6 +400,7 @@ the volume.
 | scheduler.terminationGracePeriodSeconds | int | `30` |  |
 | scheduler.tolerations | list | `[]` |  |
 | scheduler.topologySpreadConstraints | list | `[]` |  |
+| secretEnvs | object | `{}` |  |
 | serviceAccount.annotations | object | `{}` |  |
 | serviceAccount.automountServiceAccountToken | bool | `false` |  |
 | serviceAccount.create | bool | `false` |  |

@@ -74,6 +74,10 @@ Environment sources shared by application workloads.
 {{- define "laravel-app.envFrom" -}}
 - configMapRef:
     name: {{ include "laravel-app.fullname" . }}-config
+{{- if .Values.secretEnvs }}
+- secretRef:
+    name: {{ include "laravel-app.fullname" . }}-secrets
+{{- end }}
 {{- range .Values.existingEnvSecrets }}
 - secretRef:
     name: {{ . | quote }}

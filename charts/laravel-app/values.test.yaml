@@ -1,6 +1,9 @@
 # Broad smoke-test configuration used by CI.
 webRoot: /app
 
+secretEnvs:
+  APP_KEY: base64:test
+
 existingEnvSecrets:
 - laravel-test-secrets
 
