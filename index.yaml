@@ -3039,6 +3039,34 @@ entries:
           description: httpRoute.listenerSet serves every hostname from one secret (default <fullname>-tls), so an existing Ingress certificate is reused.
       artifacthub.io/containsSecurityUpdates: "false"
     apiVersion: v2
+    appVersion: 3.6.3
+    created: "2026-12-23T00:26:29.905231514Z"
+    dependencies:
+    - condition: valkey.enabled
+      name: valkey
+      repository: oci://registry-1.docker.io/bitnamicharts
+      version: 6.2.x
+    description: A Helm chart for Paperless-ngx
+    digest: a166bbc45c86b5bd98690e134c4f4b2355bfeb98b37b85e849e899daac8b4e6d
+    home: https://github.com/okaufmann/helm-charts/tree/main/charts/paperless-ngx
+    kubeVersion: '>=1.25.0-0'
+    maintainers:
+    - name: okaufmann
+      url: https://github.com/okaufmann
+    name: paperless-ngx
+    sources:
+    - https://github.com/okaufmann/helm-charts
+    - https://github.com/paperless-ngx/paperless-ngx
+    type: application
+    urls:
+    - https://github.com/okaufmann/helm-charts/releases/download/paperless-ngx-1.6.1/paperless-ngx-1.6.1.tgz
+    version: 1.6.1
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: changed
+          description: httpRoute.listenerSet serves every hostname from one secret (default <fullname>-tls), so an existing Ingress certificate is reused.
+      artifacthub.io/containsSecurityUpdates: "false"
+    apiVersion: v2
     appVersion: 3.6.0
     created: "2026-12-14T06:41:05.038290763Z"
     dependencies:
@@ -3516,4 +3544,4 @@ entries:
     urls:
     - https://github.com/okaufmann/helm-charts/releases/download/uptime-operator-1.0.0/uptime-operator-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-22T11:23:08.654591846Z"
+generated: "2026-12-23T00:26:29.905653144Z"
